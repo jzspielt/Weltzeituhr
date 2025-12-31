@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weltzeituhr</title>
+<style>
+body {
+    font-family: system-ui;
+    background: #0f172a;
+    color: #e5e7eb;
+    padding: 16px;
+    transition: background 0.3s;
+}
+h2 {
+    margin-bottom: 8px;
+}
+.controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+th, td {
+    padding: 8px;
+    border-bottom: 1px solid #334155;
+    font-size: 14px;
+}
+th {
+    color: #93c5fd;
+}
+.container {
+    max-height: 75vh;
+    overflow: auto;
+}
+.toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+</style>
+</head>
+<body>
+
+<h2>🌍 Weltzeituhr (UTC-Zonen)</h2>
+
+<div class="controls">
+    <label class="toggle">
+        <input type="checkbox" id="summer"> Sommerzeit (−1h)
+    </label>
+    <label class="toggle">
+        Hintergrund: <input type="color" id="bg" value="#0f172a">
+    </label>
+</div>
+
+<div class="container">
+<table>
+    <thead>
+        <tr>
+            <th>UTC</th>
+            <th>Stadt</th>
+            <th>Uhrzeit</th>
+        </tr>
+    </thead>
+    <tbody id="t">
+    </tbody>
+</table>
+</div>
+
+<script>
+const zones = [
+    {utc:-12, city:'Baker Island'},
+    {utc:-11, city:'Pago Pago'},
+    {utc:-10, city:'Honolulu'},
+    {utc:-9, city:'Anchorage'},
+    {utc:-8, city:'Los Angeles'},
+    {utc:-7, city:'Denver'},
+    {utc:-6, city:'Chicago'},
+    {utc:-5, city:'New York'},
+    {utc:-4, city:'Santiago'},
+    {utc:-3, city:'Buenos Aires'},
+    {utc:-1, city:'Azoren'},
+    {utc:0, city:'London'},
+    {utc:1, city:'Berlin'},
+    {utc:2, city:'Kairo'},
+    {utc:3, city:'Moskau'},
+    {utc:4, city:'Dubai'},
+    {utc:5, city:'Karachi'},
+    {utc:6, city:'Dhaka'},
+    {utc:7, city:'Bangkok'},
+    {utc:8, city:'Peking'},
+    {utc:9, city:'Tokio'},
+    {utc:10, city:'Sydney'},
+    {utc:11, city:'Nouméa'},
+    {utc:12, city:'Auckland'}
+];
+
+const tb = document.getElementById('t');
+const summer = document.getElementById('summer');
+
+function updateTimes() {
+    const now = new Date();
+    // UTC Zeit berechnen
+    const utcNow = new Date(now.getTime() + now.getTimezoneOffset() * 60000);
+    tb.innerHTML = '';
+
+    zones.forEach(z => {
+        // Offset mit Sommerzeit berücksichtigen
+        const offset = z.utc - (summer.checked ? 1 : 0);
+        const d = new Date(utcNow.getTime() + offset * 3600000);
+
+        const h = d.getHours();
+        const m = d.getMinutes();
+        const s = d.getSeconds();
+
+        // Silvester-Easter-Egg
+        const isNY = d.getDate() === 31 && d.getMonth() === 11 && h === 0 && m <= 30;
+
+        tb.innerHTML += `<tr>
+            <td>UTC ${offset >= 0 ? '+' : ''}${offset}</td>
+            <td>${z.city}</td>
+            <td>${d.toLocaleTimeString('de-DE')} ${isNY ? '🎆' : ''}</td>
+        </tr>`;
+    });
+}
+
+updateTimes();
+setInterval(updateTimes, 1000);
+
+// Hintergrundfarbe ändern
+document.getElementById('bg').addEventListener('input', e => {
+    document.body.style.background = e.target.value;
+});
+</script>
+
+</body>
+</html>
